@@ -561,8 +561,8 @@
       '<a class="kartu-menu" href="#/konseling"><span class="ikon-besar">💬</span><span><b>Konseling</b><br><small>Pantau permintaan</small></span></a>' +
       '<a class="kartu-menu" href="#/soal"><span class="ikon-besar">📝</span><span><b>Kelola Soal Kuis</b><br><small>Tambah / ubah soal</small></span></a>' +
       '<a class="kartu-menu" href="#/laporan"><span class="ikon-besar">📄</span><span><b>Lihat Laporan</b><br><small>Ringkasan seluruh data</small></span></a></div>';
-    h += '<div class="card"><h2>🗂️ Data demo</h2><p>Data di TUNTAS versi ini tersimpan di browser yang kamu pakai (tidak di server). Tombol di bawah mengembalikan semua data ke contoh awal.</p>' +
-      '<button class="btn btn-danger" type="button" data-act="reset-data" data-konfirm="Kembalikan semua data ke contoh awal? Semua data yang sudah kamu tambahkan di browser ini akan hilang.">Kembalikan data contoh</button></div>';
+    h += '<div class="card"><h2>🗂️ Data demo</h2><p>Data TUNTAS tersimpan online di database bersama, jadi akun, hasil kuis, dan konsultasi bisa dilihat dari perangkat mana pun. Tombol di bawah mengembalikan semua data ke contoh awal untuk SEMUA pengguna, jadi pakai hanya saat perlu mengulang dari awal.</p>' +
+      '<button class="btn btn-danger" type="button" data-act="reset-data" data-konfirm="Kembalikan semua data ke contoh awal? Semua akun dan data yang sudah ditambahkan, dari perangkat mana pun, akan hilang.">Kembalikan data contoh</button></div>';
     return { t: 'Dashboard Admin', a: 'beranda', h: h };
   };
 
