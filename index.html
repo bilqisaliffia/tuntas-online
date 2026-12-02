@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TUNTAS | Bimbingan dan Konseling</title>
+<link rel="icon" href="assets/logo-tuntas.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main class="hero">
+  <div class="logos"><img class="logo-tuntas" src="assets/logo-tuntas.png" alt="Logo TUNTAS"></div>
+  <span class="pil">Media Edukasi &amp; Layanan Konseling Siswa SMA</span>
+  <h1 class="judul-sambutan">SELAMAT DATANG DI TUNTAS!</h1>
+  <h2>Halo, Sobat TUNTAS!</h2>
+  <p class="sambutan">Pernah merasa tugas sekolah menumpuk, sulit membagi waktu belajar, atau merasa tertekan menghadapi ujian?</p>
+  <p class="sambutan"><b class="hijau">TUNTAS</b> hadir sebagai media edukasi Bimbingan dan Konseling untuk membantu siswa SMA mengenali stres akademik, memahami penyebabnya, serta menemukan cara mengelolanya.</p>
+  <p class="sambutan"><i>Yuk, kenali dirimu dan temukan cara belajar yang lebih sehat!</i></p>
+  <div class="fitur"><span>🔍 Kenali stres</span><span>📝 Jurnal &amp; kuis</span><span>🌿 Latihan tenang</span><span>💬 Konsultasi BK</span></div>
+
+  <section class="card auth">
+    <div id="pesan"></div>
+    <div class="tabs" role="tablist">
+      <button type="button" id="tab-masuk" class="aktif" data-tab="masuk">Masuk</button>
+      <button type="button" id="tab-daftar" data-tab="daftar">Daftar</button>
+    </div>
+    <form class="panel" id="panel-masuk">
+      <div class="peran" role="radiogroup" aria-label="Masuk sebagai">
+        <label><input type="radio" name="peran" value="siswa" checked><span>Siswa</span></label>
+        <label><input type="radio" name="peran" value="guru"><span>Guru BK</span></label>
+        <label><input type="radio" name="peran" value="admin"><span>Admin</span></label>
+      </div>
+      <div class="field"><label for="m-user">Username</label><input type="text" id="m-user" name="username" autocomplete="username" required></div>
+      <div class="field"><label for="m-pass">Password</label><input type="password" id="m-pass" name="password" autocomplete="current-password" required></div>
+      <button class="btn btn-primary btn-blok" type="submit">Masuk</button>
+    </form>
+    <form class="panel" id="panel-daftar" hidden>
+      <div class="field"><label for="d-nama">Nama lengkap</label><input type="text" id="d-nama" name="nama" maxlength="60" required></div>
+      <div class="field"><label for="d-user">Username</label><input type="text" id="d-user" name="username" maxlength="20" autocomplete="username" required></div>
+      <div class="field"><label for="d-pass">Password</label><input type="password" id="d-pass" name="password" autocomplete="new-password" required></div>
+      <div class="field"><label for="d-pass2">Ulangi password</label><input type="password" id="d-pass2" name="password2" autocomplete="new-password" required></div>
+      <button class="btn btn-primary btn-blok" type="submit">Daftar sebagai Siswa</button>
+      <p class="catatan-kecil">Pendaftaran ini untuk siswa. Akun guru BK dibuat oleh admin.</p>
+    </form>
+  </section>
+</main>
+<footer class="foot">
+  &copy; <span id="thn"></span> TUNTAS. Layanan Bimbingan dan Konseling.<br>
+  Dikembangkan oleh <b id="dev"></b>.<span id="tel"></span>
+  <span class="proyek">Situs ini adalah proyek tugas kuliah dan bukan layanan resmi sekolah.</span>
+</footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script>
+(function () {
+  var DB = window.TuntasDB, C = window.TUNTAS_CONFIG;
+  document.getElementById('thn').textContent = new Date().getFullYear();
+  document.getElementById('dev').textContent = C.PENGEMBANG + ', ' + C.KAMPUS;
+  if (C.TELEPON) { document.getElementById('tel').textContent = ' Telepon: ' + C.TELEPON; }
+  function pesan(t, m) {
+    var el = document.getElementById('pesan');
+    el.innerHTML = '';
+    var d = document.createElement('div'); d.className = 'alert ' + (t === 'ok' ? 'alert-ok' : 'alert-error'); d.textContent = m; el.appendChild(d);
+  }
+  function gagalSambung(err) { pesan('error', 'Tidak bisa terhubung ke database. Periksa koneksi internet lalu muat ulang halaman. (' + (err && err.message ? err.message : err) + ')'); }
+  DB.siap().then(function () { if (DB.userAktif()) { location.replace(DB.homeFor()); } else { pesan('', ''); document.getElementById('pesan').innerHTML = ''; } }, gagalSambung);
+  function buka(n) {
+    ['masuk', 'daftar'].forEach(function (x) {
+      document.getElementById('panel-' + x).hidden = x !== n;
+      document.getElementById('tab-' + x).className = x === n ? 'aktif' : '';
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
+    b.addEventListener('click', function () { buka(b.getAttribute('data-tab')); });
+  });
+  document.getElementById('panel-masuk').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var f = ev.target, peran = f.querySelector('input[name=peran]:checked').value;
+    var uname = f.username.value, pw = f.password.value;
+    DB.siap().then(function () {
+      var r = DB.login(peran, uname, pw);
+      if (r.ok) { location.href = DB.homeFor(); } else { pesan('error', r.pesan); }
+    }, gagalSambung);
+  });
+  document.getElementById('panel-daftar').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var f = ev.target, v = [f.nama.value, f.username.value, f.password.value, f.password2.value];
+    DB.siap().then(function () {
+      var r = DB.daftar(v[0], v[1], v[2], v[3]);
+      if (!r.ok) { pesan('error', r.pesan); return; }
+      DB.tunggu().then(function () { pesan('ok', r.pesan); f.reset(); buka('masuk'); }, function () { pesan('error', 'Akun gagal disimpan ke database. Periksa koneksi internet lalu coba lagi.'); });
+    }, gagalSambung);
+  });
+})();
+</script>
+</body>
+</html>
